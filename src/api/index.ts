@@ -69,25 +69,41 @@ export const fetchHeaderData = async (
   dispatch: Dispatch<any>
 ): Promise<void> => {
   const data = await getEntry(CONTENT_TYPES.HEADER);
-  dispatch(setHeaderData(data[0][0]));
+  if (data && data[0] && data[0][0]) {
+    dispatch(setHeaderData(data[0][0]));
+  } else {
+    console.warn("No header data found in Contentstack.");
+  }
 };
 
 export const fetchFooterData = async (
   dispatch: Dispatch<any>
 ): Promise<void> => {
   const data = await getEntry(CONTENT_TYPES.FOOTER);
-  dispatch(setFooterData(data[0][0]));
+  if (data && data[0] && data[0][0]) {
+    dispatch(setFooterData(data[0][0]));
+  } else {
+    console.warn("No footer data found in Contentstack.");
+  }
 };
 
 export const fetchHomePageData = async (
   dispatch: Dispatch<any>
 ): Promise<void> => {
-  const data: any = await getEntryByUrl({
+  let data: any = await getEntryByUrl({
     contentTypeUid: CONTENT_TYPES.PAGE,
     entryUrl: "/",
     referenceFieldPath: undefined,
     jsonRtePath: undefined,
   });
+  if (!data || data.length === 0) {
+    data = await getEntryByUrl({
+      contentTypeUid: CONTENT_TYPES.PAGE,
+      entryUrl: "/home",
+      referenceFieldPath: undefined,
+      jsonRtePath: undefined,
+    });
+  }
   dispatch(setHomePageData(data[0]));
 };
 

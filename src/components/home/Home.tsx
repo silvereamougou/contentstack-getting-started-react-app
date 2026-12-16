@@ -12,13 +12,19 @@ const Home: React.FC = () => {
 
   const memoizedHomePageData = useMemo(() => homePageData, [homePageData]);
 
-  const { home } = memoizedHomePageData.sections[0];
+  const home = memoizedHomePageData?.sections?.[0]?.home;
 
   const styleAlternateWords = (text: string) => {
     return text
       .split(" ")
       .map((char, index) =>
-        index % 2 === 1 ? <span className="italic">{char}</span> : char
+        index % 2 === 1 ? (
+          <span className="italic" key={index}>
+            {char}
+          </span>
+        ) : (
+          char
+        )
       )
       .reduce(
         (acc, curr) => (
@@ -30,22 +36,33 @@ const Home: React.FC = () => {
       );
   };
 
+  if (!home) {
+    return (
+      <div className="home-page" style={{ padding: "40px", textAlign: "center" }}>
+        <h2>No homepage content found.</h2>
+        <p>Please verify that your homepage entry is published in Contentstack.</p>
+      </div>
+    );
+  }
+
+  const hero_section = home.hero_section;
+
   return (
     <div className="home-page">
       <div className="hero-section">
-        {home.hero_section?.banner?.url && (
+        {hero_section?.banner?.url && (
           <div className="hero-banner">
-            <img src={home.hero_section.banner.url} alt="Hero Banner" />
+            <img src={hero_section.banner.url} alt="Hero Banner" />
           </div>
         )}
         <div className="hero-content">
-          <h1>{styleAlternateWords(home.hero_section?.heading || "")}</h1>
-          <p>{home.hero_section?.description}</p>
+          <h1>{styleAlternateWords(hero_section?.heading || "")}</h1>
+          <p>{hero_section?.description}</p>
           <Button
             size="large"
             className="cta-button"
             onClick={() => {
-              navigate(home.hero_section?.primary_cta ?? "");
+              navigate(hero_section?.primary_cta ?? "");
             }}
           >
             View Our Menu
